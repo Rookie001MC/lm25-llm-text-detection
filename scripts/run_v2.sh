@@ -40,6 +40,7 @@ step() {
 # ---- data + generation + attacks
 [ -f "$DATA_DIR/processed/en_long.jsonl" ] || step -m src.data.prepare_data
 step -m src.generation.generate --model "$GEN" --batch_size "$GEN_BS"
+"$PY" scripts/fix_gpu_mismatch.py reorder --gen_model "$GEN"   # no-op unless fix_gpu_mismatch.py --regenerate ran
 step -m src.attacks.paraphrase --gen_model "$GEN" --paraphraser "$PARA_MODEL" --batch_size "$PARA_BS"
 step -m src.attacks.pool --gen_model "$GEN"
 
@@ -75,6 +76,13 @@ for DEF in none normguard; do
   step -m src.detectors.fusion --gen_model "$GEN" --defense $DEF --no_wm --name fusion_nowm
   step -m src.detectors.fusion --gen_model "$GEN" --defense $DEF --holdout_attack --sup sup_xlm-roberta-base_clean --name fusion_loao
 done
+
+# ---- watermark gate: texts must be generated and scored on the same GPU type (MarkLLM greenlists come from the
+# CUDA RNG, which differs between GPU models). Stops here instead of writing collapsed watermark results.
+if ! "$PY" scripts/check_wm_gate.py --gen_model "$GEN"; then
+  echo "=== GAVE UP: watermark gate FAILED for $TAG, evaluation skipped (see scripts/fix_gpu_mismatch.py)"
+  exit 1
+fi
 
 # ---- evaluation, quality (RQ1), qualitative examples, figures, LaTeX tables
 step -m src.evaluation.evaluate --gen_model "$GEN"
