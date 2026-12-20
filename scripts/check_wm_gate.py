@@ -6,8 +6,15 @@ scored on another looks unwatermarked, and nothing errors: the watermark AUROCs 
 This gate catches that (and any other generation/detection mismatch) before evaluate.py turns it into results.
 
 Check, per generator x dataset x algorithm (x defense for KGW/EWD/SWEET): AUROC of clean (unattacked) texts
-watermarked with A vs clean plain machine texts, both scored by wm_A. Healthy runs score >= 0.87 (short texts)
-and ~1.00 (long texts); a GPU mismatch scores ~0.5. Default threshold: 0.75.
+watermarked with A vs clean plain machine texts, both scored by wm_A. GPU mismatches scored 0.43-0.51, and a
+mismatch hits every algorithm of a dataset at once (Unbiased permutations come from the same CUDA generator).
+Default threshold: 0.65.
+
+Unbiased on the short datasets is reported but not gated (WEAK, no failure): it is distribution-preserving, so its
+evidence grows slowly with length and entropy. Healthy values fall with generator size, e.g. vi_short 0.94 (0.5B),
+0.91 (1.5B), 0.63 (7B; 0.68 with stock MarkLLM detection, so not a fast_watermark.py bug) and en_short 0.74 (7B).
+A GPU mismatch still shows in KGW/EWD/SWEET on that dataset, and an Unbiased key problem in vi_long/en_long
+(healthy 0.98-1.00), which stay gated.
 
 Usage:
   python scripts/check_wm_gate.py --gen_model Qwen/Qwen2.5-3B-Instruct
@@ -28,6 +35,7 @@ OUTPUTS = Path(os.environ.get("LM25_OUTPUTS", ROOT / "outputs"))  # same rule as
 DATASETS = ["vi_short", "vi_long", "en_short", "en_long"]
 ALGOS = ["KGW", "EWD", "SWEET", "Unbiased"]
 DEFENSES = {"none": ALGOS, "normguard": ["KGW", "EWD", "SWEET"]}  # Unbiased is not scored under defenses
+UNGATED_ALGOS = {"Unbiased"}  # on *_short datasets only: weak by design there, see the docstring
 
 
 def auroc(pos, neg):
@@ -86,9 +94,11 @@ def check(gen_tag, min_auroc, min_n):
                     continue
                 a = auroc(pos, neg)
                 ok = a >= min_auroc
-                failures += not ok
+                gated = not (algo in UNGATED_ALGOS and ds.endswith("_short"))
+                failures += gated and not ok
+                verdict = "ok" if ok else ("<-- FAIL" if gated else "WEAK (not gated)")
                 print(f"  {ds:9s} {algo:9s} {defense:10s} {len(pos):5d} {len(neg):7d} {a:6.2f} "
-                      f"{statistics.median(pos):7.2f} {statistics.median(neg):9.2f}  {'ok' if ok else '<-- FAIL'}")
+                      f"{statistics.median(pos):7.2f} {statistics.median(neg):9.2f}  {verdict}")
     return failures
 
 
@@ -96,7 +106,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gen_model", help="e.g. Qwen/Qwen2.5-3B-Instruct")
     ap.add_argument("--all", action="store_true", help="check every generator with a score folder")
-    ap.add_argument("--min_auroc", type=float, default=0.75)
+    ap.add_argument("--min_auroc", type=float, default=0.65)
     ap.add_argument("--min_n", type=int, default=20)
     args = ap.parse_args()
     if args.all:
