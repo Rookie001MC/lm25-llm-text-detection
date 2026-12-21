@@ -96,7 +96,7 @@ regression, XLM-R-base \citep{conneau2020xlmr} and PhoBERT-base-v2 \citep{nguyen
 (a)~Unicode NFKC and removal of zero-width/invisible characters; (b)~mapping of Cyrillic/Greek
 confusables back to Latin (a superset of the attack's table, since a defender cannot know it);
 (c)~if a Vietnamese text has diacritics on fewer than 30\% of its words, restoring them with an XLM-R
-token classifier \citep{accentmarker}. Clean text is left unchanged, so the defense is free when there is
+token classifier \citep{accentmarker}\footnote{\url{https://huggingface.co/peterhung/vietnamese-accent-marker-xlm-roberta}}. Clean text is left unchanged, so the defense is free when there is
 no attack. It cannot undo paraphrasing or real misspellings.
 
 \paragraph{(2) Attack-aware training.} For supervised detectors, each training text is replaced by a
@@ -124,7 +124,7 @@ word-segmented (\textit{``Khởi\_tố''}) and was detokenised; generations that
 15\% of characters/words for homoglyph, zero-width and misspelling (Vietnamese: hỏi/ngã and initial-consonant
 confusions), 100\% for diacritic removal, and paraphrase by Qwen2.5-1.5B-Instruct. Three external
 Vietnamese news sets test generalisation to unseen generators: Sailor2-8B and Gemma-3-12B texts
-\citep{sailordata} and ICCIES-2025 \citep{icciesdata}.
+\citep{sailordata}\footnote{\url{https://huggingface.co/datasets/trieunh/vietnamese.human.ai.news.sets}} and ICCIES-2025 \citep{icciesdata}.
 
 \paragraph{Evaluation.} Watermark detectors use fixed thresholds; automatic detectors use the threshold
 maximising Youden's $J$ on the clean dev split. We report AUROC, TPR at 1\% FPR and per-class accuracy.
