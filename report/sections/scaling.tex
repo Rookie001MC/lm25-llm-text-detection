@@ -1,0 +1,48 @@
+\begin{table}[t]
+\centering\scriptsize\setlength\tabcolsep{2.4pt}
+\input{sections/tables/size_axis}
+\caption{Scaling study: AUROC by generator size (Qwen2.5-Instruct), mean over vi and en. Watermark rows
+use the key holder's test (positives: watermarked texts). Binoculars and Fast-DetectGPT score with Gemma-2-2B,
+a model of another family; Binoculars [Qwen] uses the Qwen2.5-0.5B pair of Table~\ref{tab:clean}.
+Attacked: mean over the five attacks, adversarial scenario, without \normguard{}.}
+\label{tab:size}
+\end{table}
+
+\paragraph{RQ7: Generator size (Table~\ref{tab:size}).} \emph{Long texts saturate}: at $\sim$500 words every
+detector reaches AUROC $\ge$.98 on clean text at every size, so differences only show on short or attacked text.
+\emph{Watermarks weaken on short texts as the generator grows}: Unbiased falls from .93 (0.5B) to .69 (7B) and
+KGW from .94 to .83. A larger model is more confident, its outputs have lower entropy, and fewer tokens can carry
+the watermark. \emph{Blind zero-shot detection improves with size} (Gemma Binoculars .73$\rightarrow$.83 on short
+texts, attacked long texts .79$\rightarrow$.92), whereas the same-family Qwen-0.5B pair degrades (short
+.83$\rightarrow$.73, attacked long .87$\rightarrow$.64): a small model of the same family stops being a good proxy
+for its larger relatives, so the scoring model should not be chosen by family. Under attack, zero-shot detectors
+stay near chance on short texts at every size (.49--.58), while KGW keeps .69--.80 and remains the best
+detector that needs no training data.
+
+\emph{Supervised and fusion.} Attack-aware XLM-R stays at .94--1.00 at every size, but it was trained on the same
+generator and the same attacks, so this is an in-distribution upper bound. With Capped Noisy-OR fusion,
+the hybrid detector now \emph{matches} XLM-R (aug) on clean short texts (.96--.99 vs.\ .96--.99) and stays within
+.01--.02 under attack (.93--.98 without \normguard{}, .99--1.00 on long texts), because one-sided evidence
+prevents attack-inverted zero-shot scores from cancelling working detectors and non-negative weights eliminate
+collinearity sign flips. Under the stricter leave-one-attack-out evaluation (held-out attack), fusion reaches
+.86--.90 on short texts and .96--.98 on long texts (rising to .94--.97 short and 1.00 long with \normguard{}).
+
+\begin{table}[t]
+\centering\scriptsize\setlength\tabcolsep{3pt}
+\input{sections/tables/ood_size}
+\caption{Unseen generators by training generator size: mean over Sailor2, Gemma-3 and ICCIES (Vietnamese news,
+$\sim$200 words). Supervised and fusion detectors are trained on vi-L of each generator; Binoculars (Gemma-2-2B)
+needs no training, so only its threshold changes. Balanced accuracy uses the 5\% clean-human FPR threshold on each
+generator's dev split \citep{dugan2024raid}; TPR at 1\% FPR is computed on the external set.}
+\label{tab:ood-size}
+\end{table}
+
+\paragraph{Generalisation by size (Table~\ref{tab:ood-size}).} Training on a larger generator helps supervised
+detectors transfer (PhoBERT AUROC .84$\rightarrow$.94), while blind Binoculars remains the strongest single
+detector (.97 AUROC, .77 TPR@1\%). Capped Noisy-OR fusion closes nearly the entire gap to Binoculars out of
+domain (.96--.97 AUROC across all sizes, up to .69 TPR@1\%) while retaining supervised-level accuracy on short
+and attacked in-domain text. Moreover, replacing Youden's $J$ with a 5\% clean-human FPR threshold
+\citep{dugan2024raid} resolves OOD threshold collapse: Binoculars holds .92 balanced accuracy across every size,
+and fusion maintains .89--.91 balanced accuracy (vs.\ .50--.51 under linear fusion with $\log|x|$ and Youden
+thresholding), because the analytical watermark gate incurs zero penalty when no watermark is present and the
+human-anchored threshold does not depend on the training generator's length or score saturation.

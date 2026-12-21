@@ -71,6 +71,8 @@ Fast-DetectGPT keep AUROC .91--.97 on Sailor2, Gemma-3 and ICCIES texts, while s
 PhoBERT) drop to .61--.73 on Sailor and attack-aware training slightly \emph{hurts} transfer; fusion lies in between
 (.83--.96). Thresholds transfer worse than rankings (Binoculars balanced accuracy .56--.68).
 
+\input{sections/scaling}
+
 \paragraph{Qualitative analysis (Appendix~\ref{app:qual}).} Errors of fusion + \normguard{} fall into three
 groups. (i)~\emph{Paraphrased human texts} are flagged (19--42\% FPR)---they are in fact LLM-rewritten. (ii)~\emph{Misspelled machine texts} are missed
 (38--69\%): misspellings (l/n, hỏi/ngã) create valid syllables no normaliser can undo. (iii)~\emph{Very short texts}: machine texts of $\le$25 words are missed 23\% of the time vs.\ 7\% for

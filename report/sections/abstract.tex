@@ -8,4 +8,6 @@ scores. Diacritic removal is the most damaging attack: it erases the KGW waterma
 and pushes zero-shot AUROC below chance. We propose \normguard{}, a training-free normalisation layer with
 neural diacritic restoration that recovers most of the loss for every detector (e.g.\ KGW detection back to
 96\%, Binoculars AUROC .35\,$\rightarrow$\,.96), together with attack-aware training and a hybrid fusion
-detector. Supervised detectors are best in domain but generalise worst to unseen generators.
+detector. Supervised detectors are best in domain but generalise worst to unseen generators. Scaling the generator from
+0.5B to 7B parameters weakens watermarks on short texts (Unbiased AUROC .93\,$\rightarrow$\,.69) and favours
+zero-shot detectors that score with a model of a different family.

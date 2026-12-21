@@ -2,6 +2,11 @@ As in the reference paper, no detector family wins everywhere: watermarks fail o
 paraphrases, zero-shot detectors break under character attacks, and supervised detectors are best in domain
 but worst on unseen generators. New for Vietnamese, \emph{diacritic removal}---free and barely noticeable to
 readers---erases watermarks and inverts zero-shot detectors, and the training-free \normguard{} repairs most
-of this damage for all detectors at once. \textbf{Limitations / future work:} one small generator and one
-watermark key; \normguard{} cannot undo paraphrases or misspellings and errs on names (a context-aware
-restorer or semantic watermarks \citep{wu2025survey} could help); in-domain thresholds do not transfer.
+of this damage for all detectors at once. Scaling the generator to 7B weakens watermarks on short texts and makes a blind, other-family scoring model
+preferable to a small model of the generator's family. Replacing linear fusion with Capped Noisy-OR fusion
+and 5\% clean-human FPR thresholding \citep{dugan2024raid} bridges the in-domain vs.\ OOD trade-off: fusion
+matches supervised detectors on short clean text (.96--.99) while keeping .96--.97 OOD AUROC and .89--.91
+OOD balanced accuracy. \textbf{Limitations / future work:} one generator family (up to 7B) and one watermark
+key; \normguard{} cannot undo paraphrases or misspellings and errs on names (a context-aware restorer or
+semantic watermarks \citep{wu2025survey} could help); fusion's OOD TPR@1\% (.46--.69) still trails blind
+Binoculars (.77).

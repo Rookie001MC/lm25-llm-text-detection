@@ -38,7 +38,7 @@ Example: the watermarked summary \textit{``Bài báo này phản ánh sự thậ
 Giang\ldots''} has KGW $z=7.3$ (detected); its diacritic-free copy \textit{``Bai bao nay phan anh su that
 ve tham sat\ldots''} is still perfectly readable to a Vietnamese speaker but has $z=-0.9$ (missed).
 
-\textbf{Scope:} one open generator (Qwen2.5-0.5B-Instruct), texts of 5--220 words, binary detection.
+\textbf{Scope:} open generators of one family (Qwen2.5-Instruct, 0.5B--7B), texts of 5--600 words, binary detection.
 
 \begin{figure}[t]
 \centering
@@ -103,11 +103,18 @@ no attack. It cannot undo paraphrasing or real misspellings.
 random version of itself (clean or one of the attacks). Human and machine texts are attacked alike, so the
 attack itself carries no label signal.
 
-\paragraph{(3) Hybrid fusion.} A logistic regression over standardised features
-$[z_\text{KGW}, s_\text{Bino}, s_\text{FDGPT}, p_\text{XLM-R(aug)}, \log|x|]$, trained on the dev split
-(clean and attacked, all labels). A provider who owns the key gets watermark evidence when it is present
-and falls back to model-agnostic evidence when it is absent or destroyed. The ablation without
-$z_\text{KGW}$ measures what the watermark adds.
+\paragraph{(3) Hybrid fusion.} A provider who owns the watermark key should get decisive watermark evidence when
+it survives and fall back cleanly to model-agnostic evidence when it is absent or destroyed. In the main
+0.5B experiment we test a baseline logistic regression over standardised features
+$[z_\text{KGW}, s_\text{Bino}, s_\text{FDGPT}, p_\text{XLM-R(aug)}, \log|x|]$ fitted on the dev split.
+In the scaling study we replace this with \emph{Capped Noisy-OR fusion}: we drop $\log|x|$ (a length shortcut
+that breaks OOD transfer), map each detector $d$ to one-sided non-negative evidence
+$e_d(x){=}-\log(1{-}p_d(x)){\ge}0$---using an analytical watermark gate $p_\text{wm}{=}\sigma(2(z_\text{KGW}{-}4))$,
+clean-dev monotonic Platt calibration for zero-shot detectors (so attack-inverted scores map to $e_d{\approx}0$
+instead of vetoing working detectors), and label-smoothed Platt calibration ($\varepsilon{=}0.10$) on
+$\text{logit}(p_\text{sup})$ (PhoBERT on Vietnamese, XLM-R on English)---and combine them with non-negative
+weights ($w_d{\ge}0$) fitted by L2-regularised logistic regression on dev. The ablation without $z_\text{KGW}$
+measures what the watermark adds.
 
 %======================================================================
 \section{Experimental Setup}
@@ -125,6 +132,18 @@ word-segmented (\textit{``Khởi\_tố''}) and was detokenised; generations that
 confusions), 100\% for diacritic removal, and paraphrase by Qwen2.5-1.5B-Instruct. Three external
 Vietnamese news sets test generalisation to unseen generators: Sailor2-8B and Gemma-3-12B texts
 \citep{sailordata}\footnote{\url{https://huggingface.co/datasets/trieunh/vietnamese.human.ai.news.sets}} and ICCIES-2025 \citep{icciesdata}.
+
+\paragraph{Scaling study.} Our main experiments use Qwen2.5-0.5B-Instruct and long texts of $\le$220 words.
+To test whether the findings hold for larger models (\citet{uchendu2026synthetic} use 1.5B--72B), we rerun the
+whole pipeline with Qwen2.5-0.5B, 1.5B, 3B and 7B-Instruct as generators and long texts of $\sim$500 words as in
+the reference paper (human vi-L articles 400--600 words; English stories ask for about 500 words). Zero-shot
+detectors are made \emph{blind}: Binoculars and Fast-DetectGPT score with Gemma-2-2B, a different model family,
+and the Qwen2.5-0.5B pair is kept as a same-family reference. Paraphrases come from Qwen2.5-7B-Instruct. A further
+fusion variant is trained without the attack it is tested on (leave one attack out, using clean supervised
+detectors), so that its robustness is not measured on attacks it has seen. Following standard LLM-detection
+practice \citep{dugan2024raid,hans2024binoculars}, operating thresholds in the scaling study are calibrated at
+a fixed 5\% FPR on clean human dev texts rather than Youden's $J$, avoiding threshold drift when in-domain
+AUROC saturates at 1.00.
 
 \paragraph{Evaluation.} Watermark detectors use fixed thresholds; automatic detectors use the threshold
 maximising Youden's $J$ on the clean dev split. We report AUROC, TPR at 1\% FPR and per-class accuracy.
@@ -154,5 +173,6 @@ watermark when it survives and automatic evidence otherwise.
 \section{Data, Source Code and Notebook}
 %======================================================================
 Code, generated data, attacked pools, scores and result tables:
-\tbd{Google Drive link}. All experiments run on one RTX~4050 (6\,GB) with
-\texttt{bash scripts/run\_pipeline.sh}.
+\url{https://drive.google.com/drive/folders/1vgi86noRZSB6yDwoqpmdKpqKpOi_jdDm}. The main experiments run on one RTX~4050 (6\,GB) with
+\texttt{bash scripts/run\_pipeline.sh}; the scaling study runs on one NVIDIA L4 (Google Colab) with
+\texttt{notebooks/lm25\_v2\_colab.ipynb}, one \texttt{scripts/run\_v2.sh} call per generator.
