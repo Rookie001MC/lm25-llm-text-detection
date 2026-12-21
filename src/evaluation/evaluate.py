@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 
 from src.detectors.common import load_scores
-from src.evaluation.metrics import binary_report, youden_threshold
+from src.evaluation.metrics import binary_report, fpr_threshold, youden_threshold
 from src.utils import DATA, OUTPUTS, ood_tag, read_jsonl
 
 WM_THRESHOLDS = {"KGW": 4.0, "EWD": 4.0, "SWEET": 4.0, "Unbiased": -math.log(5e-4)}
@@ -59,7 +59,7 @@ def evaluate_watermark(meta, scores, algo):
     return out
 
 
-def evaluate_automatic(meta, scores):
+def evaluate_automatic(meta, scores, thr_mode="fpr5"):
     df = meta[meta.uid.isin(scores)].copy()
     df["s"] = df.uid.map(scores)
     dev, test = df[df.split == "dev"], df[df.split == "test"]
@@ -74,7 +74,12 @@ def evaluate_automatic(meta, scores):
         )
         if dclean.label.nunique() < 2:
             continue
-        thr = youden_threshold((dclean.label == "machine").astype(int), dclean.s)
+        y_dev = (dclean.label == "machine").astype(int)
+        thr = (
+            fpr_threshold(y_dev, dclean.s, 0.05)
+            if thr_mode == "fpr5"
+            else youden_threshold(y_dev, dclean.s)
+        )
         neg_clean = test[(test.label == "human") & (test.attack == "none")]
         for attack in sorted(test.attack.unique()):
             pos = keep(test[(test.label == "machine") & (test.attack == attack)])
@@ -102,6 +107,12 @@ def evaluate_automatic(meta, scores):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gen_model", default="Qwen/Qwen2.5-0.5B-Instruct")
+    ap.add_argument(
+        "--thr_mode",
+        choices=("fpr5", "youden"),
+        default="fpr5",
+        help="operating threshold rule on clean dev: fpr5 (5%% human FPR, RAID/Binoculars standard) or youden",
+    )
     args = ap.parse_args()
     gen_tag = args.gen_model.split("/")[-1]
 
@@ -120,7 +131,7 @@ def main():
         if det.startswith("wm_"):
             res = evaluate_watermark(metas[ds], scores, det[3:])
         else:
-            res, thr = evaluate_automatic(metas[ds], scores)
+            res, thr = evaluate_automatic(metas[ds], scores, args.thr_mode)
             thresholds[(ds, det, defense)] = thr
         rows += [
             dict(gen=gen_tag, dataset=ds, detector=det, defense=defense, **r)

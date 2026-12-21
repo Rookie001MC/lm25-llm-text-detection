@@ -15,6 +15,19 @@ def youden_threshold(y, s):
     return float(thr[np.argmax(tpr - fpr)])
 
 
+def fpr_threshold(y, s, fpr_target=0.05):
+    """Threshold achieving <= fpr_target on clean human (y == 0) dev texts.
+
+    Standard operating-point calibration in LLM detection (Dugan et al., ACL 2024 / RAID;
+    Hans et al., ICML 2024 / Binoculars): anchors the threshold to human text only, avoiding
+    in-domain Youden plateau drift when transferring to unseen generators.
+    """
+    neg = np.asarray(s, dtype=float)[np.asarray(y) == 0]
+    if len(neg) == 0:
+        return 0.5
+    return float(np.quantile(neg, 1.0 - fpr_target))
+
+
 def binary_report(y, s, thr):
     y, s = np.asarray(y), np.asarray(s, dtype=float)
     pred = (s >= thr).astype(int)

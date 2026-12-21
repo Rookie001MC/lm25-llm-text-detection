@@ -257,13 +257,16 @@ def table_fusion(gen_tag):
     if not p.exists():
         return None
     c = pd.read_csv(p)
+    sup_col = "sup" if "sup" in c.columns else "sup_xlm-roberta-base_aug"
+    sup_lbl = "Sup." if sup_col == "sup" else "XLM-R"
     feats = [
-        ("wm_KGW", "$z_\\text{KGW}$"),
+        ("wm_KGW", "$w_\\text{KGW}$"),
         (zs_name("binoculars"), "Bino"),
         (zs_name("fastdetectgpt"), "FDGPT"),
-        ("sup_xlm-roberta-base_aug", "XLM-R"),
-        ("log_words", "$\\log|x|$"),
+        (sup_col, sup_lbl),
     ]
+    if "log_words" in c.columns:
+        feats.append(("log_words", "$\\log|x|$"))
     lines = [
         "\\begin{tabular}{l" + "r" * len(feats) + "}",
         "\\toprule",
@@ -273,7 +276,7 @@ def table_fusion(gen_tag):
     for _, row in c.iterrows():
         lines.append(
             f"{DS_LABEL[row.dataset]} & "
-            + " & ".join(f"{row[f]:.2f}" for f, _ in feats)
+            + " & ".join("--" if pd.isna(row[f]) else f"{row[f]:.2f}" for f, _ in feats)
             + " \\\\"
         )
     lines += ["\\bottomrule", "\\end{tabular}"]

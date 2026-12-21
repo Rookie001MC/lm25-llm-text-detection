@@ -74,7 +74,7 @@ step -m src.detectors.supervised --gen_model "$GEN" --kind mage --lang en --eval
 for DEF in none normguard; do
   step -m src.detectors.fusion --gen_model "$GEN" --defense $DEF
   step -m src.detectors.fusion --gen_model "$GEN" --defense $DEF --no_wm --name fusion_nowm
-  step -m src.detectors.fusion --gen_model "$GEN" --defense $DEF --holdout_attack --sup sup_xlm-roberta-base_clean --name fusion_loao
+  step -m src.detectors.fusion --gen_model "$GEN" --defense $DEF --holdout_attack --sup sup_xlm-roberta-base_clean --sup_vi sup_phobert-base-v2_clean --name fusion_loao
 done
 
 # ---- watermark gate: texts must be generated and scored on the same GPU type (MarkLLM greenlists come from the
