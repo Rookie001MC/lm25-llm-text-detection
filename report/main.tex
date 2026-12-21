@@ -1,12 +1,18 @@
+% Compiles with LuaLaTeX (and XeLaTeX) using the official *ACL style files.
 \documentclass[11pt]{article}
+
+% Change "final" to "review" for anonymized submission, or "preprint" for page numbers.
 \usepackage[final]{acl}
-\usepackage{times}
-\usepackage{latexsym}
-\usepackage[T1,T5]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage[vietnamese,english]{babel}
+
 \usepackage{microtype}
-\usepackage{inconsolata}
+
+% Font and language setup for LuaLaTeX / XeLaTeX (per official acl_lualatex.tex)
+\usepackage[vietnamese,english]{babel}
+\babelprovide[onchar=ids fonts]{macedonian} % auto-switch for Cyrillic dze (U+0455)
+\babelfont{rm}{TeXGyreTermesX} % Times-like serif with full Vietnamese support
+\babelfont[*cyrillic]{rm}{Libertinus Serif} % Cyrillic fallback for homoglyph example
+\babelfont{tt}[Scale=MatchLowercase]{inconsolata}
+
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
@@ -14,7 +20,6 @@
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,fit}
-\DeclareUnicodeCharacter{0455}{s}% Cyrillic dze looks like Latin s (that is the attack)
 \newcommand{\tbd}[1]{\textcolor{red}{[#1]}}
 \newcommand{\normguard}{\textsc{NormGuard}}
 
