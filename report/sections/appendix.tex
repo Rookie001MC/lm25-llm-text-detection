@@ -6,17 +6,12 @@
 \item \textsc{en\_short} / \textsc{en\_long}: the dataset's own prompt / instruction column.
 \item Paraphrase (Qwen2.5-1.5B-Instruct): \textit{Paraphrase the following text using different wording while keeping its meaning and length. Return only the paraphrased text.} (Vietnamese version for vi texts.)
 \end{itemize}
-Sampling: $T=0.7$, top-$p=0.9$, repetition penalty 1.05, max.\ 96 (short) / 448 (long) new tokens,
-truncated to 220 words; seed 42 for every variant, so the watermark is the only difference between the
-plain and watermarked generation of a prompt. Watermarks use MarkLLM defaults (KGW: $\gamma=0.5$,
-$\delta=2$, prefix 1). MarkLLM's Unbiased watermark draws its key from Python's global RNG at load time,
-so generator and detector never shared a key (0\% detection); we derive it from the config key instead.
-Supervised encoders: AdamW, lr $2\cdot10^{-5}$, batch 16, 3 epochs, class-balanced loss, bf16;
-PhoBERT input is word-segmented with \texttt{underthesea}.
+Sampling: $T=0.7$, top-$p=0.9$, repetition penalty 1.05, seed 42 across plain and watermarked variants so the watermark is the sole generation difference. Base 0.5B setup: max.\ 96 (short) / 448 (long) new tokens, truncated to 220 words, paraphrased by Qwen2.5-1.5B-Instruct. Scaling study (0.5B--7B): long prompts ask for $\sim$500 words (max.\ 1024 new tokens, capped at 600 words; human articles 400--600 words), paraphrased by Qwen2.5-7B-Instruct with perplexity under Qwen2.5-7B, and \normguard{} restores diacritics in 128-word windows. Watermarks use MarkLLM defaults (KGW: $\gamma=0.5$, $\delta=2$, prefix 1); MarkLLM's Unbiased watermark drew its key from Python's global RNG at load time (0\% detection), which we fix by deriving the key deterministically from the config. Supervised encoders: AdamW, lr $2\cdot10^{-5}$, batch 16, 3 epochs, class-balanced loss, bf16; PhoBERT input is word-segmented with \texttt{underthesea}. HuggingFace artifacts: accent restorer \url{https://huggingface.co/peterhung/vietnamese-accent-marker-xlm-roberta}, Sailor2/Gemma-3 OOD \url{https://huggingface.co/datasets/trieunh/vietnamese.human.ai.news.sets}, ICCIES-2025 OOD \url{https://huggingface.co/datasets/ICCIES-2025-DetectAI/vietnamese_news_human_ai}.
 
 \section{Attack Examples}
 \label{app:attacks}
-\begin{table}[h]
+Table~\ref{tab:attack-examples} illustrates all five perturbations on a single \textsc{vi\_short} generation.
+\begin{table}[ht]
 \centering\small
 \begin{tabular}{@{}p{0.22\columnwidth}p{0.72\columnwidth}@{}}
 \toprule

@@ -1,7 +1,45 @@
 \section{Additional Results}
 \label{app:results}
+Table~\ref{tab:data} reports split sizes and mean lengths; Figure~\ref{fig:diacritic} shows Binoculars score inversion under diacritic removal; Table~\ref{tab:ood} gives the base-0.5B per-dataset OOD breakdown; and Table~\ref{tab:quality} details RQ1 generation quality. Full per-attack Vietnamese AUROC scores and length breakdowns appear in Table~\ref{tab:attacks-vi} and Figures~\ref{fig:heatmap}--\ref{fig:length}.
 
 \input{sections/data_table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_scores_diacritic.pdf}
+\caption{Binoculars scores on vi-S (Qwen2.5-0.5B). Removing diacritics pushes machine text below human text (inversion);
+\normguard{} moves it back.}
+\label{fig:diacritic}
+\end{figure}
+
+\begin{table}[!ht]
+\centering\scriptsize\setlength\tabcolsep{3pt}
+\input{sections/tables/ood}
+\caption{Per-dataset unseen Vietnamese news results for the base 0.5B setup: AUROC and balanced accuracy at the in-domain Youden threshold (trained on vi-L, Qwen2.5-0.5B).}
+\label{tab:ood}
+\end{table}
+
+\begin{table}[!t]
+\centering\scriptsize\setlength\tabcolsep{2pt}
+\input{sections/tables/quality}
+\caption{Quality of the test generations (RQ1). PPL: median perplexity under Qwen2.5-1.5B; BS: BERTScore-F1
+to the human text and to the plain generation of the same prompt; Lev: word edit distance to the plain
+generation; fail: share of failed or Chinese code-switched generations.}
+\label{tab:quality}
+\end{table}
+
+\subsection{Fusion Weights (Base 0.5B Linear Fusion)}
+\label{app:fusion}
+Table below lists standardised logistic-regression weights for the base 0.5B linear fusion model (note the negative collinearity weight on Binoculars in vi-S and the length shortcut on $\log|x|$, both eliminated by Capped Noisy-OR's $w_d{\ge}0$ formulation without $\log|x|$ in the scaling study).
+
+\begin{center}
+\small
+\input{sections/tables/fusion_coefs}
+\end{center}
+
+\subsection{Qualitative Examples and Error Analysis}
+\label{app:qual}
+\input{sections/qualitative}
 
 \begin{table*}[t]
 \centering\footnotesize
@@ -10,15 +48,6 @@
 not re-scored under \normguard{} (0.8\,s per text); KGW, EWD and SWEET cover the effect.}
 \label{tab:attacks-vi}
 \end{table*}
-
-\begin{table}[h]
-\centering\scriptsize\setlength\tabcolsep{2pt}
-\input{sections/tables/quality}
-\caption{Quality of the test generations (RQ1). PPL: median perplexity under Qwen2.5-1.5B; BS: BERTScore-F1
-to the human text and to the plain generation of the same prompt; Lev: word edit distance to the plain
-generation; fail: share of failed or Chinese code-switched generations.}
-\label{tab:quality}
-\end{table}
 
 \begin{figure*}[t]
 \centering
@@ -34,11 +63,3 @@ generation; fail: share of failed or Chinese code-switched generations.}
 \caption{Watermark detection rate ($z{>}4$) on short (hatched) vs.\ long texts under each attack.}
 \label{fig:length}
 \end{figure*}
-
-\subsection{Fusion Weights}
-\label{app:fusion}
-\input{sections/tables/fusion_coefs}
-
-\subsection{Qualitative Examples and Error Analysis}
-\label{app:qual}
-\input{sections/qualitative}

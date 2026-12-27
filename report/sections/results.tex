@@ -1,79 +1,25 @@
 \begin{table}[t]
 \centering\scriptsize\setlength\tabcolsep{2.6pt}
 \input{sections/tables/clean}
-\caption{Clean test set. Watermarks (top): AUROC of the $z$-score and detection rate (TPR) at the default
-threshold. Automatic detectors: AUROC and machine recall at the Youden threshold of the clean dev split.}
+\caption{Clean test set (0.5B): watermark $z$-score AUROC / default TPR; automatic AUROC / Youden recall.}
 \label{tab:clean}
 \end{table}
 
 \paragraph{RQ1: Quality cost.} \input{sections/quality_text}
 
-\paragraph{RQ2--3: Clean detection (Table~\ref{tab:clean}).} Length dominates the watermark results, as in
-\citet{uchendu2026synthetic}: the KGW $z$-score separates watermarked texts well (AUROC $\ge .93$), but the
-default threshold catches 96--98\% of long texts and only 41\% (vi-S) / 35\% (en-S) of short ones, which have
-too few tokens to reach $z{>}4$ (missed vi-S texts average 32 words vs.\ 69 for detected ones). EWD and SWEET
-help only marginally. Zero-shot detectors are near-perfect on long texts (Binoculars .99--1.00) but drop to
-.85 on short ones. Supervised detectors trained in domain are the strongest (XLM-R .97--1.00, PhoBERT .99--1.00),
-while the pretrained English MAGE transfers poorly to our generator (.86--.87).
+\paragraph{RQ2--3: Clean detection (Table~\ref{tab:clean}).} Length governs watermarks \citep{uchendu2026synthetic}: KGW ranks texts well (AUROC $\ge$.93), catching 96--98\% of long texts at $z{>}4$ but only 41\% (vi-S) and 35\% (en-S) of short ones (missed vi-S average 32w vs.\ 69w detected); EWD and SWEET add little. Zero-shot scorers near ceiling on long text (Binoculars .99--1.00) and drop to .85 on short. In-domain encoders lead (XLM-R .97--1.00, PhoBERT .99--1.00), while pretrained English MAGE transfers weakly (.86--.87).
 
 \begin{table}[t]
 \centering\scriptsize\setlength\tabcolsep{2.6pt}
 \input{sections/tables/robust}
-\caption{Robustness: AUROC averaged over the attacks of each language (adversarial scenario: only machine
-texts attacked), without (--) and with \normguard{} (NG). Best per column in bold. Per-attack results:
-Table~\ref{tab:attacks-vi}, Figure~\ref{fig:heatmap}.}
+\caption{Adversarial robustness (0.5B): mean AUROC across attacks without (--) and with \normguard{} (NG). Per-attack breakdown: Table~\ref{tab:attacks-vi}, Figure~\ref{fig:heatmap}.}
 \label{tab:robust}
 \end{table}
 
-\paragraph{RQ4: Robustness (Table~\ref{tab:robust}).} \emph{Character attacks} barely affect watermarks
-and supervised detectors on long texts but break zero-shot detectors: a homoglyph turns one frequent token
-into several rare ones, so machine text looks \emph{less} likely than human text and AUROC falls below
-chance (Binoculars vi-S .26). \emph{Diacritic removal} is the most damaging attack: the text stays fully
-readable to Vietnamese speakers, yet the KGW watermark is erased (TPR .98$\rightarrow$.04 on vi-L,
-.41$\rightarrow$.00 on vi-S; example in Section~2), every zero-shot detector is \emph{inverted} (vi-L:
-Binoculars .35, log-rank .04; Figure~\ref{fig:diacritic}), and XLM-R loses 14--30 AUROC points. PhoBERT keeps its ranking (AUROC .97--1.00), likely because its
-Vietnamese pre-training data contains unaccented text, but its recall at the clean threshold halves (.54--.56).
-\emph{Paraphrasing} is the only attack that hurts watermarks more than automatic detectors: KGW TPR falls to
-.57 on vi-L and $\approx$0 elsewhere, while Binoculars and the supervised models stay at .86--1.00, since the
-paraphrase is itself machine text.
+\paragraph{RQ4: Robustness (Table~\ref{tab:robust}).} \emph{Character attacks} barely affect long-text watermarks or encoders, but shatter words into rare subwords so machine text looks \emph{less} likely than human text, pushing zero-shot AUROC below chance (Binoculars vi-S .26). \emph{Diacritic removal} is most destructive: fully readable to Vietnamese speakers, it erases KGW (TPR .98$\rightarrow$.04 vi-L, .41$\rightarrow$.00 vi-S), \emph{inverts} every zero-shot scorer (vi-L Binoculars .35, log-rank .04; Figure~\ref{fig:diacritic}), and drops XLM-R by 14--30 AUROC points. PhoBERT preserves ranking (.97--1.00), likely from unaccented pretraining data, but halves clean-threshold recall (.54--.56). \emph{Paraphrasing} breaks watermarks (KGW TPR .57 vi-L, $\approx$0 elsewhere) while Binoculars and encoders hold .86--1.00 since the paraphraser is an LLM.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_scores_diacritic.pdf}
-\caption{Binoculars scores on vi-S. Removing diacritics pushes machine text below human text (inversion);
-\normguard{} moves it back.}
-\label{fig:diacritic}
-\end{figure}
-
-\paragraph{RQ5: Proposed defenses.} \normguard{} restores 100\% of homoglyph/zero-width words and 94--97\%
-of the words after diacritic removal, and is a no-op on clean text. On vi-L under diacritic removal it brings
-KGW from .69 to .99 AUROC (TPR .04$\rightarrow$.96), Binoculars from .35 to .96 and XLM-R from .86 to 1.00;
-it raises the mean robust AUROC of every zero-shot detector by 14--40 points. \emph{Attack-aware training} alone makes supervised detectors robust (XLM-R/PhoBERT aug
-.98--1.00), so for them the two fixes are substitutes; \normguard{} remains the only fix for zero-shot
-detectors and watermarks. \emph{Fusion} is close to the best in domain (.93--1.00) and never the worst; it
-relies mostly on XLM-R and Fast-DetectGPT (Appendix~\ref{app:fusion}). Dropping the watermark
-feature changes AUROC by $\le$.01 but lowers en-S recall (.93$\rightarrow$.80): on 19-word quotes the
-watermark is the most reliable evidence. \emph{Human false positives:} when human texts are also typed
-without diacritics (scenario \emph{all}), zero-shot detectors call almost everything human (machine
-recall $\le$.02 on vi-S); with \normguard{}, attack-aware XLM-R keeps 97\% human accuracy and 93\% machine
-recall.
-
-\begin{table}[t]
-\centering\scriptsize\setlength\tabcolsep{3pt}
-\input{sections/tables/ood}
-\caption{Unseen generators and data (Vietnamese news): AUROC and balanced accuracy at the in-domain
-threshold. Supervised and fusion detectors are trained on vi-L (Qwen2.5-0.5B).}
-\label{tab:ood}
-\end{table}
-
-\paragraph{RQ6: Generalisation (Table~\ref{tab:ood}).} The ranking reverses out of domain: Binoculars and
-Fast-DetectGPT keep AUROC .91--.97 on Sailor2, Gemma-3 and ICCIES texts, while supervised detectors (TF-IDF, XLM-R,
-PhoBERT) drop to .61--.73 on Sailor and attack-aware training slightly \emph{hurts} transfer; fusion lies in between
-(.83--.96). Thresholds transfer worse than rankings (Binoculars balanced accuracy .56--.68).
+\paragraph{RQ5: Proposed defenses.} \normguard{} leaves clean text untouched while restoring 100\% of homoglyph/zero-width words and 94--97\% of unaccented words, lifting vi-L no-diacritic KGW AUROC .69$\rightarrow$.99 (TPR .04$\rightarrow$.96), Binoculars .35$\rightarrow$.96, XLM-R .86$\rightarrow$1.00, and mean zero-shot AUROC by +14--40 points. \emph{Attack-aware training} hardens encoders (.98--1.00), substituting for \normguard{} on classifiers while \normguard{} remains vital for watermarks and zero-shot scorers. Base \emph{fusion} (.93--1.00; Appendix~\ref{app:fusion}) benefits from $z_\text{KGW}$ on 19-word en-S quotes (recall .93 vs.\ .80 w/o WM). When humans also omit diacritics (\emph{all}), zero-shot recall collapses ($\le$.02 vi-S), whereas \normguard{} + XLM-R(aug) keeps 97\% human accuracy and 93\% machine recall.
 
 \input{sections/scaling}
 
-\paragraph{Qualitative analysis (Appendix~\ref{app:qual}).} Errors of fusion + \normguard{} fall into three
-groups. (i)~\emph{Paraphrased human texts} are flagged (19--42\% FPR)---they are in fact LLM-rewritten. (ii)~\emph{Misspelled machine texts} are missed
-(38--69\%): misspellings (l/n, hỏi/ngã) create valid syllables no normaliser can undo. (iii)~\emph{Very short texts}: machine texts of $\le$25 words are missed 23\% of the time vs.\ 7\% for
-51--100 words.
+\paragraph{Qualitative error analysis (Appendix~\ref{app:qual}).} Fusion + \normguard{} errors cluster into: (i)~\emph{paraphrased human texts} (19--42\% FPR, rewritten in LLM style); (ii)~\emph{misspelled machine texts} (38--69\% FNR, where vi l/n and hỏi/ngã swaps like \textit{``Kha Học Cng ngệ''} form valid syllables, plus rare proper-name accent errors like \textit{Tiền}$\rightarrow$\textit{Tiên Giang}); and (iii)~\emph{ultra-short texts} ($\le$25w: 23\% FNR vs.\ 7\% at 51--100w).

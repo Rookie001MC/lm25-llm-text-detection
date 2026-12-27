@@ -1,5 +1,1 @@
-With identical sampling seeds, differences to the plain generation come from the watermark alone
-(Table~\ref{tab:quality}). KGW, EWD and SWEET raise median perplexity under Qwen2.5-1.5B by about a third on
-long texts (vi-L 6.2$\rightarrow$8.2--8.4, en-L 5.3$\rightarrow$7.0--7.3) and change much of the wording
-(BERTScore to the plain text .69--.88), but BERTScore to the human reference moves by $\le$.01 on every set,
-so content is preserved. Unbiased costs the least perplexity on Vietnamese.
+With matched seeds, generation differences isolate the watermark (Table~\ref{tab:quality}). KGW, EWD, and SWEET raise median Qwen2.5-1.5B perplexity by $\sim$33\% on long text (vi-L 6.2$\rightarrow$8.2--8.4; en-L 5.3$\rightarrow$7.0--7.3) and alter surface wording (BERTScore-F1 to plain .69--.88), yet BERTScore to human references shifts by $\le$.01 across all sets. Unbiased incurs the lowest perplexity cost on Vietnamese.
