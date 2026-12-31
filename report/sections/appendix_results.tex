@@ -1,6 +1,6 @@
 \section{Additional Results}
 \label{app:results}
-Table~\ref{tab:data} reports split sizes and mean lengths; Figure~\ref{fig:diacritic} shows Binoculars score inversion under diacritic removal; Table~\ref{tab:ood} gives the base-0.5B per-dataset OOD breakdown; and Table~\ref{tab:quality} details RQ1 generation quality. Full per-attack Vietnamese AUROC scores and length breakdowns appear in Table~\ref{tab:attacks-vi} and Figures~\ref{fig:heatmap}--\ref{fig:length}.
+Table~\ref{tab:data} reports split sizes and mean lengths; Figure~\ref{fig:diacritic} shows Binoculars score inversion under diacritic removal; Table~\ref{tab:ood} gives the base-0.5B per-dataset OOD breakdown; and Table~\ref{tab:quality} details RQ1 generation quality. Full per-attack Vietnamese AUROC scores and length breakdowns appear in Table~\ref{tab:attacks-vi} and Figures~\ref{fig:heatmap}--\ref{fig:length}. Entropy (not tabulated) has clean AUROC .55/.69/.85/.92 on vi-S/vi-L/en-S/en-L.
 
 \input{sections/data_table}
 
@@ -53,7 +53,7 @@ not re-scored under \normguard{} (0.8\,s per text); KGW, EWD and SWEET cover the
 \centering
 \includegraphics[width=0.85\textwidth]{figures/fig_attack_heatmap.pdf}
 \caption{AUROC per detector and attack on Vietnamese (adversarial scenario), without (top) and with
-\normguard{} (bottom).}
+\normguard{} (bottom). ``Fusion'' is the base linear fusion.}
 \label{fig:heatmap}
 \end{figure*}
 

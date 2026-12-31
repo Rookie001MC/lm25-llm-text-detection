@@ -11,7 +11,8 @@ extend it to **Vietnamese**, and propose improvements that make detection **robu
 | RQ3 | How well do automatic detectors (zero-shot + supervised) work? | yes (zero-shot only) |
 | RQ4 | How robust are both to obfuscation (homoglyph, misspelling, paraphrase, **diacritic removal**)? | partly (no Vietnamese attacks) |
 | RQ5 | Do our proposed defenses recover detection under attack? | **new** |
-| RQ6 | Do detectors generalize to unseen LLMs / external Vietnamese data? | **new** |
+| RQ6 | How does generator size (0.5B-7B) change detection? | **new** |
+| RQ7 | Do detectors generalize to unseen LLMs / external Vietnamese data? | **new** |
 
 ## Data (all from HuggingFace)
 | Split name | Source | Human text | Prompt for LLM |

@@ -3,7 +3,7 @@
   report/sections/tables/clean.tex      clean test set: watermark TPR / automatic AUROC per dataset (RQ2-3)
   report/sections/tables/robust.tex     mean AUROC over attacks (adv scenario), none vs NormGuard (RQ4-5)
   report/sections/tables/attacks_vi.tex per-attack AUROC on Vietnamese (appendix)
-  report/sections/tables/ood.tex        external Vietnamese test sets (RQ6)
+  report/sections/tables/ood.tex        external Vietnamese test sets (RQ7)
   report/sections/tables/quality.tex    watermark quality cost (RQ1)
   report/sections/data_table.tex        data statistics
 

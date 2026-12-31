@@ -1,7 +1,7 @@
 \begin{table}[t]
 \centering\scriptsize\setlength\tabcolsep{2.6pt}
 \input{sections/tables/clean}
-\caption{Clean test set (0.5B): watermark $z$-score AUROC / default TPR; automatic AUROC / Youden recall.}
+\caption{Clean test set (0.5B): watermark $z$-score AUROC / default TPR; automatic AUROC / Youden recall. Zero-shot is white-box.}
 \label{tab:clean}
 \end{table}
 
@@ -12,14 +12,14 @@
 \begin{table}[t]
 \centering\scriptsize\setlength\tabcolsep{2.6pt}
 \input{sections/tables/robust}
-\caption{Adversarial robustness (0.5B): mean AUROC across attacks without (--) and with \normguard{} (NG). Per-attack breakdown: Table~\ref{tab:attacks-vi}, Figure~\ref{fig:heatmap}.}
+\caption{Adversarial robustness (0.5B): mean AUROC across attacks without (--) and with \normguard{} (NG). Zero-shot is white-box. Per-attack breakdown: Table~\ref{tab:attacks-vi}, Figure~\ref{fig:heatmap}.}
 \label{tab:robust}
 \end{table}
 
 \paragraph{RQ4: Robustness (Table~\ref{tab:robust}).} \emph{Character attacks} barely affect long-text watermarks or encoders, but shatter words into rare subwords so machine text looks \emph{less} likely than human text, pushing zero-shot AUROC below chance (Binoculars vi-S .26). \emph{Diacritic removal} is most destructive: fully readable to Vietnamese speakers, it erases KGW (TPR .98$\rightarrow$.04 vi-L, .41$\rightarrow$.00 vi-S), \emph{inverts} every zero-shot scorer (vi-L Binoculars .35, log-rank .04; Figure~\ref{fig:diacritic}), and drops XLM-R by 14--30 AUROC points. PhoBERT preserves ranking (.97--1.00), likely from unaccented pretraining data, but halves clean-threshold recall (.54--.56). \emph{Paraphrasing} breaks watermarks (KGW TPR .57 vi-L, $\approx$0 elsewhere) while Binoculars and encoders hold .86--1.00 since the paraphraser is an LLM.
 
-\paragraph{RQ5: Proposed defenses.} \normguard{} leaves clean text untouched while restoring 100\% of homoglyph/zero-width words and 94--97\% of unaccented words, lifting vi-L no-diacritic KGW AUROC .69$\rightarrow$.99 (TPR .04$\rightarrow$.96), Binoculars .35$\rightarrow$.96, XLM-R .86$\rightarrow$1.00, and mean zero-shot AUROC by +14--40 points. \emph{Attack-aware training} hardens encoders (.98--1.00), substituting for \normguard{} on classifiers while \normguard{} remains vital for watermarks and zero-shot scorers. Base \emph{fusion} (.93--1.00; Appendix~\ref{app:fusion}) benefits from $z_\text{KGW}$ on 19-word en-S quotes (recall .93 vs.\ .80 w/o WM). When humans also omit diacritics (\emph{all}), zero-shot recall collapses ($\le$.02 vi-S), whereas \normguard{} + XLM-R(aug) keeps 97\% human accuracy and 93\% machine recall.
+\paragraph{RQ5: Proposed defenses.} \normguard{} leaves clean text untouched while restoring 100\% of homoglyph/zero-width words and 94--97\% of unaccented words, lifting vi-L no-diacritic KGW AUROC .69$\rightarrow$.99 (TPR .04$\rightarrow$.96), Binoculars .35$\rightarrow$.96, XLM-R .86$\rightarrow$1.00, and mean zero-shot AUROC by +14--40 points. \emph{Attack-aware training} hardens encoders (.98--1.00), substituting for \normguard{} on classifiers while \normguard{} remains vital for watermarks and zero-shot scorers. Base \emph{linear fusion} (.93--1.00; Appendix~\ref{app:fusion}) benefits from $z_\text{KGW}$ on 19-word en-S quotes (recall .93 vs.\ .80 w/o WM). When humans also omit diacritics (\emph{all}), zero-shot recall collapses ($\le$.02 vi-S), whereas \normguard{} + XLM-R(aug) keeps 97\% human accuracy and 93\% machine recall.
 
 \input{sections/scaling}
 
-\paragraph{Qualitative error analysis (Appendix~\ref{app:qual}).} Fusion + \normguard{} errors cluster into: (i)~\emph{paraphrased human texts} (19--42\% FPR, rewritten in LLM style); (ii)~\emph{misspelled machine texts} (38--69\% FNR, where vi l/n and hỏi/ngã swaps like \textit{``Kha Học Cng ngệ''} form valid syllables, plus rare proper-name accent errors like \textit{Tiền}$\rightarrow$\textit{Tiên Giang}); and (iii)~\emph{ultra-short texts} ($\le$25w: 23\% FNR vs.\ 7\% at 51--100w).
+\paragraph{Qualitative error analysis (Appendix~\ref{app:qual}).} Base linear fusion + \normguard{} errors cluster into: (i)~\emph{paraphrased human texts} (19--42\% FPR, rewritten in LLM style); (ii)~\emph{misspelled machine texts} (38--69\% FNR, where vi l/n and hỏi/ngã swaps like \textit{``Kha Học Cng ngệ''} form valid syllables, plus rare proper-name accent errors like \textit{Tiền}$\rightarrow$\textit{Tiên Giang}); and (iii)~\emph{ultra-short texts} ($\le$25w: 23\% FNR vs.\ 7\% at 51--100w).
